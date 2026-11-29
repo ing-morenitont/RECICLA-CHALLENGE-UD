@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recicla Challenge UD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre, juguetón y claro, como un reto entre compañeros de la U.
+   IDEA: el punto ecológico del campus: tres canecas con carita esperando el residuo.
+   PICTURE: el residuo grande en la mano y las tres canecas debajo, arrastrar o tocar.
+   COLOUR and TYPE: fondo amarillo sol, coral de acento, canecas blanca/negra/verde; Baloo 2 + Nunito.
+   LAYOUT: barra de puntos arriba, escena de juego, panel de retroalimentación, guía de canecas, pie. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#1b2440);--bg2:light-dark(#ffe58a,#24305a);--ink:light-dark(#1d1b2e,#fdf6e3);
+--card:light-dark(#fffdf5,#2c3866);--muted:light-dark(#5a5470,#c9c3e0);--coral:light-dark(#ff5a36,#ff7a5c);
+--floor:light-dark(#f4b400,#141b33);--line:light-dark(#1d1b2e,#0b1022);
+--w:#ffffff;--k:#2a2a33;--g:#1fa24a;--ok:#1fa24a;--bad:#e23b2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px max(5vw,16px);background:var(--line);color:#fff}
+.top b{font-family:"Baloo 2";font-size:20px}
+.top small{opacity:.85}
+button,input{font:inherit}
+.btn{min-height:48px;padding:10px 22px;border-radius:14px;border:3px solid var(--line);background:var(--coral);color:#fff;font-weight:800;font-size:17px;cursor:pointer;box-shadow:0 5px 0 var(--line);transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:focus-visible,input:focus-visible,.bin:focus-visible{outline:4px solid #3b82f6;outline-offset:3px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 8px 0 var(--line);padding:clamp(18px,3vw,30px)}
+.hidden{display:none!important}
+/* inicio */
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.start p{font-size:17px;max-width:60ch}
+.lvls{display:grid;gap:10px;margin:18px 0}
+.lvl{display:flex;gap:12px;align-items:center;background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.lvl i{font-style:normal;font-family:"Baloo 2";font-weight:800;font-size:22px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--coral);color:#fff;flex:none}
+label{font-weight:800;display:block;margin-bottom:6px}
+input[type=text]{width:100%;min-height:48px;font-size:16px;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.hero svg{width:100%;height:auto;display:block}
+/* juego */
+.hud{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.bar{flex:1 1 200px;height:20px;align-self:center;border:2px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--coral);transition:width .4s}
+.scene{position:relative;background:linear-gradient(var(--bg2) 0 72%,var(--floor) 72%);border:3px solid var(--line);border-radius:24px;padding:18px 12px 10px;overflow:hidden}
+.ask{text-align:center;font-weight:800;font-size:18px;margin-bottom:6px}
+.item{width:150px;margin:0 auto 6px;touch-action:none;cursor:grab;user-select:none;position:relative;z-index:5;text-align:center}
+.item svg{width:120px;height:120px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18));animation:bob 2.4s ease-in-out infinite}
+.item .nm{display:inline-block;background:var(--line);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800;font-size:15px}
+.item.drag{cursor:grabbing}.item.drag svg{animation:none}
+.item.gone{transition:transform .45s ease-in,opacity .45s;opacity:0}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,22px);max-width:640px;margin:0 auto}
+.bin{background:none;border:0;padding:0;cursor:pointer;color:var(--ink);border-radius:16px}
+.bin svg{width:100%;height:auto;display:block;overflow:visible}
+.bin .lid{transform-origin:12px 22px;transition:transform .3s}
+.bin.open .lid,.bin.hot .lid{transform:rotate(-28deg)}
+.bin.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.bin span{display:block;text-align:center;font-weight:800;font-size:clamp(13px,2.4vw,16px);line-height:1.2;margin-top:4px}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin:8px 0 0}
+.fb{margin-top:16px;border-left-width:12px}
+.fb.ok{border-left-color:var(--ok)}.fb.bad{border-left-color:var(--bad)}
+.fb h3{font-size:26px;margin-bottom:6px}
+.fb p{margin:0 0 10px}
+.goes{background:var(--bg2);border-radius:14px;padding:12px 14px;margin:10px 0}
+.goes b{display:block;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.tags li{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+/* guía */
+.guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.gcard{border:3px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 6px 0 var(--line)}
+.gcard h3{font-size:24px;margin-bottom:4px}
+.gcard ul{margin:8px 0 0;padding-left:20px}
+.gcard .no{font-size:14px;margin-top:10px;opacity:.9}
+.gw{background:#fff;color:#1d1b2e}.gk{background:#2a2a33;color:#fff}.gg{background:#1fa24a;color:#fff}
+.note{margin-top:18px}
+/* final */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.big{font-family:"Baloo 2";font-weight:800;font-size:clamp(56px,10vw,88px);line-height:1;color:var(--coral)}
+.meter{margin:8px 0}.meter div{display:flex;justify-content:space-between;font-weight:700}
+.meter .bar{height:16px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 4px;border-bottom:2px solid var(--bg2)}td.n{text-align:right;font-weight:800}
+footer{background:var(--line);color:#fff;font-size:14px}
+footer p{margin:4px 0;max-width:80ch}
+@media(max-width:760px){.start,.res{grid-template-columns:minmax(0,1fr)}.hero{order:-1;max-width:420px;margin:0 auto}.guide{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.item svg{width:96px;height:96px}.scene{padding:14px 6px 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><b>Recicla Challenge</b><small>Universidad Distrital Francisco José de Caldas · Sede Bosa El Porvenir</small></div>
+
+<!-- INICIO -->
+<section id="sStart" class="band"><div class="wrap start">
+  <div>
+    <h1>¿Sabes en qué caneca va cada residuo?</h1>
+    <p>Arrastra cada residuo a la caneca correcta (o toca la caneca). Después de cada intento te contamos por qué va ahí y qué más recibe esa caneca, según el código de colores de la Resolución 2184 de 2019.</p>
+    <div class="lvls">
+      <div class="lvl"><i>1</i><div><b>Explorador</b> · residuos fáciles del día a día en la U.</div></div>
+      <div class="lvl"><i>2</i><div><b>Guardián</b> · más residuos y menos pistas.</div></div>
+      <div class="lvl"><i>3</i><div><b>Experto</b> · los que más confunden: grasa, metalizados, multicapa.</div></div>
+    </div>
+    <label for="name">Tu nombre o apodo</label>
+    <input id="name" type="text" maxlength="20" placeholder="Ej.: Dayana" autocomplete="nickname">
+    <div class="row"><button class="btn" id="go">¡A jugar!</button><a class="btn alt" href="#guia" style="text-decoration:none;display:inline-grid;place-items:center">Ver guía de canecas</a></div>
+  </div>
+  <div class="hero" id="hero"></div>
+</div></section>
+
+<!-- JUEGO -->
+<section id="sGame" class="band hidden"><div class="wrap">
+  <div class="hud">
+    <span class="chip" id="hLvl">Nivel 1</span>
+    <span class="chip" id="hPts">0 pts</span>
+    <span class="chip" id="hStreak">Racha 0</span>
+    <div class="bar" aria-label="Progreso del nivel"><span id="hBar" style="width:0"></span></div>
+  </div>
+  <div class="scene">
+    <div class="ask" id="ask">¿A qué caneca va?</div>
+    <div class="item" id="item" aria-live="polite"></div>
+    <div class="bins" id="bins"></div>
+    <p class="hint">Arrastra el residuo o toca una caneca</p>
+  </div>
+  <div class="panel fb hidden" id="fb" aria-live="assertive"></div>
+</div></section>
+
+<!-- FIN DE NIVEL / FINAL -->
+<section id="sEnd" class="band hidden"><div class="wrap panel" id="endBox"></div></section>
+
+<!-- GUÍA -->
+<section id="guia" class="band" style="background:var(--bg2)"><div class="wrap">
+  <h2>Qué va en cada caneca</h2>
+  <p style="margin:6px 0 0;max-width:70ch">En Colombia el código de colores es único desde la Resolución 2184 de 2019 del Ministerio de Ambiente. Regla de oro: lo aprovechable va <b>limpio y seco</b>.</p>
+  <div class="guide" id="guide"></div>
+  <div class="panel note"><b>¿Pilas, medicamentos, bombillos o aparatos electrónicos?</b> No van en ninguna de las tres canecas. Son residuos peligrosos o especiales: llévalos a un punto de recolección posconsumo.</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Recicla Challenge</b> · Proyecto de Sistemas y Computación · Universidad Distrital Francisco José de Caldas.</p>
+  <p>Hamilton Daniel Medina Rojas, Silvia Dayana Chacón Romero y Diego Ronaldo Alvarado López. Docente: Mag. Mercedes Valbuena Leguízamo.</p>
+  <p>El ranking se guarda solo en este dispositivo.</p>
+</div></footer>
+
+<script>
+{
+const S=(b)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+const ART={
+botella:`<rect x="25" y="4" width="14" height="7" rx="2" fill="#1e6fd9"/><path d="M24 12h16l5 9v34a5 5 0 0 1-5 5H24a5 5 0 0 1-5-5V21z" fill="#bfe6ff" stroke="#1e6fd9" stroke-width="2.5"/><rect x="19" y="32" width="26" height="11" fill="#ff5a36"/><path d="M27 18v34" stroke="#fff" stroke-width="3" opacity=".7"/>`,
+lata:`<rect x="17" y="9" width="30" height="48" rx="6" fill="#e23b2e" stroke="#7a1a12" stroke-width="2.5"/><ellipse cx="32" cy="10" rx="15" ry="4" fill="#d9dde3" stroke="#7a1a12" stroke-width="2"/><path d="M17 30h30v8H17z" fill="#fff"/><path d="M23 14v40" stroke="#fff" stroke-width="3" opacity=".5"/>`,
+hoja:`<path d="M15 6h26l9 9v43H15z" fill="#fff" stroke="#46405e" stroke-width="2.5"/><path d="M41 6v9h9" fill="#dcd8ea" stroke="#46405e" stroke-width="2"/><path d="M21 24h22M21 31h22M21 38h22M21 45h15" stroke="#7aa2ff" stroke-width="2.5"/>`,
+carton:`<path d="M8 22l24-10 24 10v28L32 60 8 50z" fill="#c98a4b" stroke="#6b4220" stroke-width="2.5"/><path d="M8 22l24 10 24-10M32 32v28" stroke="#6b4220" stroke-width="2.5" fill="none"/><path d="M20 17l24 10" stroke="#e9c08f" stroke-width="5"/>`,
+vidrio:`<rect x="26" y="3" width="12" height="8" rx="2" fill="#7a4a12"/><path d="M27 11h10v10l7 8v27a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V29l7-8z" fill="#3fae6b" stroke="#145c34" stroke-width="2.5"/><rect x="20" y="36" width="24" height="12" fill="#fff6d6"/><path d="M26 30v24" stroke="#fff" stroke-width="3" opacity=".5"/>`,
+tetra:`<path d="M18 18l7-11h14l7 11v40H18z" fill="#fff" stroke="#1e6fd9" stroke-width="2.5"/><path d="M18 18h28" stroke="#1e6fd9" stroke-width="2.5"/><rect x="18" y="30" width="28" height="16" fill="#3fa9f5"/><circle cx="32" cy="38" r="5" fill="#fff"/>`,
+periodico:`<rect x="8" y="12" width="48" height="40" rx="3" fill="#ecebe6" stroke="#46405e" stroke-width="2.5"/><rect x="13" y="17" width="38" height="7" fill="#46405e"/><rect x="13" y="28" width="16" height="16" fill="#b9b5c9"/><path d="M33 30h18M33 36h18M33 42h18M13 48h38" stroke="#8a86a0" stroke-width="2.5"/>`,
+vaso:`<path d="M16 12h32l-5 46H21z" fill="#e6f7ff" stroke="#3a8fc7" stroke-width="2.5"/><path d="M14 12h36" stroke="#3a8fc7" stroke-width="4" stroke-linecap="round"/><path d="M24 18l3 34" stroke="#fff" stroke-width="3"/>`,
+tapa:`<circle cx="32" cy="34" r="20" fill="#ff5a36" stroke="#8c2410" stroke-width="2.5"/><circle cx="32" cy="34" r="13" fill="#ff8a6b"/><path d="M14 34h36" stroke="#8c2410" stroke-width="1" opacity=".4"/>`,
+servilleta:`<path d="M10 18l12-8 14 6 18-4-4 16 6 14-16 8-12-6-14 6 2-16z" fill="#fff" stroke="#8a86a0" stroke-width="2.5"/><circle cx="28" cy="30" r="7" fill="#d9362b" opacity=".75"/><circle cx="40" cy="38" r="4" fill="#d9362b" opacity=".6"/>`,
+higienico:`<ellipse cx="22" cy="32" rx="12" ry="20" fill="#fff" stroke="#8a86a0" stroke-width="2.5"/><path d="M22 12h22v40H22" fill="#f7f5ff" stroke="#8a86a0" stroke-width="2.5"/><ellipse cx="22" cy="32" rx="5" ry="8" fill="#c9a77a"/><path d="M44 52v6h-8" stroke="#8a86a0" stroke-width="2.5" fill="#fff"/>`,
+papas:`<path d="M14 8h36l-3 6 3 6v30l-3 6 3 6H14l3-6-3-6V20l3-6z" fill="#c7ccd6" stroke="#4a5160" stroke-width="2.5"/><rect x="18" y="22" width="28" height="22" rx="4" fill="#ffd23f"/><circle cx="32" cy="33" r="7" fill="#f4a300"/><path d="M20 12v44" stroke="#fff" stroke-width="3" opacity=".6"/>`,
+pizza:`<rect x="6" y="14" width="52" height="38" rx="3" fill="#d9a066" stroke="#6b4220" stroke-width="2.5"/><path d="M6 24h52" stroke="#6b4220" stroke-width="2"/><ellipse cx="22" cy="36" rx="7" ry="5" fill="#9a5a1c" opacity=".7"/><ellipse cx="42" cy="42" rx="5" ry="4" fill="#9a5a1c" opacity=".7"/><ellipse cx="38" cy="32" rx="3" ry="2" fill="#9a5a1c" opacity=".6"/>`,
+tapabocas:`<path d="M14 22q18-6 36 0v18q-18 10-36 0z" fill="#a6dcf7" stroke="#2a6f99" stroke-width="2.5"/><path d="M14 28q18-4 36 0M14 34q18-2 36 0" stroke="#2a6f99" stroke-width="1.5" fill="none"/><path d="M14 24q-10 6 0 14M50 24q10 6 0 14" stroke="#fff" stroke-width="2.5" fill="none"/>`,
+cafe:`<path d="M17 18h30l-4 40H21z" fill="#fff4e0" stroke="#6b4220" stroke-width="2.5"/><rect x="14" y="11" width="36" height="8" rx="3" fill="#6b4220"/><rect x="19" y="30" width="26" height="12" fill="#9a5a1c"/><path d="M28 6q-3 3 0 5M36 6q-3 3 0 5" stroke="#8a86a0" stroke-width="2" fill="none"/>`,
+aluminio:`<path d="M12 26l10-12 14 4 16-2-2 16 6 10-14 12-14-4-14 2 2-14z" fill="#d9dde3" stroke="#5c6270" stroke-width="2.5"/><path d="M22 22l8 10 10-6M18 42l12-4 12 8" stroke="#fff" stroke-width="2" fill="none"/><circle cx="36" cy="38" r="5" fill="#8a5a2b" opacity=".75"/>`,
+icopor:`<path d="M8 30h48l-4 22H12z" fill="#fff" stroke="#8a86a0" stroke-width="2.5"/><path d="M8 30L14 14h36l6 16" fill="#fafafa" stroke="#8a86a0" stroke-width="2.5"/><ellipse cx="24" cy="30" rx="8" ry="3" fill="#f4d35e"/><ellipse cx="40" cy="30" rx="7" ry="3" fill="#c0522b"/>`,
+banano:`<path d="M10 20q6 30 40 32 6-2 4-6Q26 42 20 14z" fill="#ffd23f" stroke="#8a6a00" stroke-width="2.5"/><path d="M20 14l-4-6M28 36q-6 10-14 16M38 46q2 8-4 12" stroke="#8a6a00" stroke-width="2.5" fill="#ffe27a"/><path d="M14 22q8 22 30 26" stroke="#5a4500" stroke-width="1.5" fill="none" opacity=".5"/>`,
+manzana:`<path d="M24 12q-8 2-6 10 4 6 4 10t-4 10q-2 8 6 10h16q8-2 6-10-4-6-4-10t4-10q2-8-6-10z" fill="#fff1c9" stroke="#b33a2a" stroke-width="2.5"/><path d="M22 12q10 3 20 0M22 52q10-3 20 0" stroke="#e23b2e" stroke-width="5"/><path d="M32 4v8" stroke="#6b4220" stroke-width="3"/><ellipse cx="32" cy="32" rx="3" ry="5" fill="#6b4220"/>`,
+huevo:`<path d="M8 36q0 18 18 18t18-18l-5 4-4-6-5 6-4-6-5 6-4-6-5 6z" fill="#fff6e8" stroke="#a0835c" stroke-width="2.5"/><path d="M32 30q2-18 12-18t12 18l-4-3-4 5-4-5-4 5-4-5z" fill="#fff6e8" stroke="#a0835c" stroke-width="2.5"/>`,
+borra:`<path d="M10 22h44l-10 34H20z" fill="#fff" stroke="#8a86a0" stroke-width="2.5"/><path d="M10 22q22-12 44 0" fill="#5a3412"/><circle cx="22" cy="20" r="2" fill="#3a200a"/><circle cx="36" cy="17" r="2" fill="#3a200a"/><circle cx="44" cy="21" r="2" fill="#3a200a"/>`,
+almuerzo:`<ellipse cx="32" cy="40" rx="26" ry="14" fill="#fff" stroke="#8a86a0" stroke-width="2.5"/><ellipse cx="24" cy="36" rx="10" ry="6" fill="#fffbea" stroke="#d6cfa8" stroke-width="1.5"/><ellipse cx="40" cy="38" rx="7" ry="5" fill="#7a3b1c"/><circle cx="32" cy="44" r="4" fill="#ffb000"/><path d="M44 30l4-4" stroke="#3a9d4a" stroke-width="4"/>`,
+hojas:`<path d="M32 6q20 14 12 40-6 10-12 12-6-2-12-12Q12 20 32 6z" fill="#f08a24" stroke="#8a3f00" stroke-width="2.5"/><path d="M32 10v50M32 24l-8-6M32 32l9-7M32 40l-9-6" stroke="#8a3f00" stroke-width="2" fill="none"/>`,
+mandarina:`<path d="M8 40q4-18 22-20l-4 10q-8 2-10 14z" fill="#ff9a1f" stroke="#a04a00" stroke-width="2.5"/><path d="M34 16q18-2 22 14l-10 2q-2-8-10-8z" fill="#ff9a1f" stroke="#a04a00" stroke-width="2.5"/><path d="M28 44q16 0 22 12-12 4-22-4z" fill="#ffb347" stroke="#a04a00" stroke-width="2.5"/>`,
+te:`<path d="M18 22h28v32a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="#e8d3a8" stroke="#8a6a3a" stroke-width="2.5"/><path d="M18 30h28" stroke="#8a6a3a" stroke-width="1.5"/><circle cx="28" cy="42" r="2" fill="#6b4220"/><circle cx="36" cy="46" r="2" fill="#6b4220"/><path d="M32 22V8h10" stroke="#46405e" stroke-width="1.5" fill="none"/><rect x="40" y="4" width="14" height="10" rx="2" fill="#ff5a36"/>`
+};
+const BINS={
+ w:{name:"Blanca",what:"Aprovechables",fill:"#ffffff",stroke:"#1d1b2e",txt:"#1d1b2e",
+   goes:["Botellas y envases plásticos","Latas y metales","Papel y cartón limpios","Vidrio","Tetra Pak (multicapa)","Periódicos y revistas"],
+   no:"Todo debe ir limpio y seco. Si tiene comida o grasa, ya no es aprovechable."},
+ k:{name:"Negra",what:"No aprovechables",fill:"#2a2a33",stroke:"#0b0b10",txt:"#ffffff",
+   goes:["Papel higiénico y servilletas","Papel y cartón con grasa o comida","Empaques metalizados (papas, dulces)","Tapabocas","Icopor sucio","Vasos de café usados","Colillas y chicles"],
+   no:"Residuos que no se pueden reciclar ni compostar: van al relleno sanitario."},
+ g:{name:"Verde",what:"Orgánicos aprovechables",fill:"#1fa24a",stroke:"#0c5a26",txt:"#ffffff",
+   goes:["Restos de comida","Cáscaras de frutas y verduras","Cáscaras de huevo","Borra de café y bolsitas de té","Hojas secas y residuos de jardín"],
+   no:"Sin bolsas plásticas, servilletas ni empaques mezclados."}
+};
+// [id, nombre, caneca, nivel(1 fácil,2 medio,3 difícil), por qué]
+const ITEMS=[
+["botella","Botella plástica vacía","w",1,"El plástico PET se recicla si la botella está vacía y seca."],
+["lata","Lata de gaseosa","w",1,"El aluminio se puede reciclar una y otra vez sin perder calidad."],
+["hoja","Hoja de cuaderno limpia","w",1,"El papel limpio y seco es material aprovechable."],
+["carton","Caja de cartón","w",2,"El cartón limpio y doblado ocupa menos espacio y se recicla fácil."],
+["periodico","Periódico","w",2,"Periódicos y revistas son papel aprovechable."],
+["vaso","Vaso plástico limpio","w",2,"Si no tiene restos de bebida, el vaso plástico se puede aprovechar."],
+["tapa","Tapa de botella","w",2,"Las tapas plásticas también son aprovechables."],
+["vidrio","Botella de vidrio","w",3,"El vidrio va en la blanca: es 100 % reciclable. Ojo, que no esté roto suelto sin protección."],
+["tetra","Caja de jugo Tetra Pak","w",3,"El Tetra Pak es un envase multicapa aprovechable: vacíalo, enjuágalo y aplánalo."],
+["servilleta","Servilleta usada","k",1,"Las servilletas usadas están contaminadas y sus fibras ya no se pueden reciclar."],
+["higienico","Papel higiénico","k",1,"El papel higiénico usado es un residuo sanitario: siempre a la negra."],
+["papas","Paquete de papas","k",2,"Los empaques metalizados mezclan plástico y aluminio: no se pueden separar para reciclar."],
+["tapabocas","Tapabocas usado","k",2,"Es un residuo sanitario de un solo uso, va a la negra."],
+["icopor","Icopor con comida","k",2,"El icopor sucio con restos de comida no es aprovechable."],
+["pizza","Caja de pizza con grasa","k",3,"El cartón con grasa ya no se puede reciclar. Si una parte está limpia, esa sí puede ir a la blanca."],
+["cafe","Vaso de café usado","k",3,"Parece papel, pero tiene una capa plástica por dentro y restos de bebida: va a la negra."],
+["aluminio","Papel aluminio sucio","k",3,"El aluminio con restos de comida o grasa queda contaminado."],
+["banano","Cáscara de banano","g",1,"Es orgánico: se puede convertir en compost o abono."],
+["manzana","Corazón de manzana","g",1,"Los restos de fruta son orgánicos aprovechables."],
+["almuerzo","Sobras del almuerzo","g",2,"Los restos de comida van a la verde para hacer compostaje."],
+["hojas","Hojas secas","g",2,"Los residuos de jardín son orgánicos aprovechables."],
+["mandarina","Cáscara de mandarina","g",2,"Las cáscaras de fruta se compostan fácilmente."],
+["huevo","Cáscara de huevo","g",3,"Aunque es dura, la cáscara de huevo es orgánica y aporta calcio al compost."],
+["borra","Borra de café","g",3,"La borra de café es orgánica y muy buena para el compost."],
+["te","Bolsita de té usada","g",3,"La bolsita de té usada es orgánica. Si tiene grapa metálica, quítala."]
+];
+const LEVELS=[{n:"Explorador",pick:[[1,6]]},{n:"Guardián",pick:[[1,2],[2,7]]},{n:"Experto",pick:[[2,2],[3,7]]}];
+const $=id=>document.getElementById(id);
+const binSVG=(k,face=true)=>{const b=BINS[k];return `<svg viewBox="0 0 120 150" aria-hidden="true">
+<ellipse cx="60" cy="144" rx="46" ry="6" fill="rgba(0,0,0,.18)"/>
+<path d="M18 40h84l-8 100H26z" fill="${b.fill}" stroke="${b.stroke}" stroke-width="4"/>
+<path d="M30 48l4 84" stroke="${k==='w'?'#e8e6f0':'rgba(255,255,255,.25)'}" stroke-width="6"/>
+${face?`<circle cx="46" cy="78" r="6" fill="${b.txt}"/><circle cx="74" cy="78" r="6" fill="${b.txt}"/><path d="M48 94q12 10 24 0" stroke="${b.txt}" stroke-width="4" fill="none" stroke-linecap="round"/>`:''}
+<g class="lid"><rect x="10" y="22" width="100" height="16" rx="6" fill="${b.fill}" stroke="${b.stroke}" stroke-width="4"/><rect x="48" y="12" width="24" height="12" rx="4" fill="${b.fill}" stroke="${b.stroke}" stroke-width="4"/></g>
+<text x="60" y="124" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="${b.txt}">${b.name.toUpperCase()}</text></svg>`};
+$('hero').innerHTML=`<svg viewBox="0 0 420 300" role="img" aria-label="Punto ecológico con canecas blanca, negra y verde">
+<rect x="0" y="210" width="420" height="90" fill="var(--floor)"/><rect x="40" y="40" width="340" height="40" rx="10" fill="var(--line)"/>
+<text x="210" y="67" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#fff">PUNTO ECOLÓGICO</text>
+<g transform="translate(28,90) scale(1.05)">${binSVG('w').slice(binSVG('w').indexOf('>')+1,-6)}</g>
+<g transform="translate(150,90) scale(1.05)">${binSVG('k').slice(binSVG('k').indexOf('>')+1,-6)}</g>
+<g transform="translate(272,90) scale(1.05)">${binSVG('g').slice(binSVG('g').indexOf('>')+1,-6)}</g>
+<g transform="translate(330,12) rotate(18)"><svg width="64" height="64" viewBox="0 0 64 64">${ART.botella}</svg></g>
+<g transform="translate(26,6) rotate(-14)"><svg width="58" height="58" viewBox="0 0 64 64">${ART.banano}</svg></g></svg>`;
+$('bins').innerHTML=Object.keys(BINS).map(k=>`<button class="bin" data-k="${k}" aria-label="Caneca ${BINS[k].name}: ${BINS[k].what}">${binSVG(k)}<span>${BINS[k].what}</span></button>`).join('');
+$('guide').innerHTML=Object.keys(BINS).map(k=>{const b=BINS[k];return `<div class="gcard g${k}"><h3>Caneca ${b.name.toLowerCase()}</h3><b>${b.what}</b><ul>${b.goes.map(x=>`<li>${x}</li>`).join('')}</ul><p class="no">${b.no}</p></div>`}).join('');
+
+let st={};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function buildLevel(l){let out=[];for(const [d,c] of LEVELS[l].pick){const pool=shuffle(ITEMS.filter(i=>i[3]===d&&!out.includes(i)));
+  // asegurar variedad de canecas
+  const byBin={w:[],k:[],g:[]};pool.forEach(i=>byBin[i[2]].push(i));let r=0;while(c>out.filter(i=>i[3]===d).length&&pool.length){const k='wkg'[r++%3];const it=byBin[k].shift();if(it)out.push(it);if(!byBin.w.length&&!byBin.k.length&&!byBin.g.length)break}}
+  return shuffle(out)}
+function startGame(){st={name:($('name').value.trim()||'Anónimo').slice(0,20),lvl:0,pts:0,streak:0,first:{w:[0,0],k:[0,0],g:[0,0]},miss:{},total:0,firstOk:0};startLevel(0)}
+function startLevel(l){st.lvl=l;st.queue=buildLevel(l);st.i=0;show('sGame');nextItem()}
+function show(id){for(const s of ['sStart','sGame','sEnd'])$(s).classList.toggle('hidden',s!==id);window.scrollTo({top:0,behavior:'smooth'})}
+function hud(){$('hLvl').textContent=`Nivel ${st.lvl+1} · ${LEVELS[st.lvl].n}`;$('hPts').textContent=`${st.pts} pts`;$('hStreak').textContent=`Racha ${st.streak}`;$('hBar').style.width=(st.i/st.queue.length*100)+'%'}
+function nextItem(){const it=st.queue[st.i];st.cur=it;st.tries=0;st.locked=false;
+  const el=$('item');el.className='item';el.style.transform='';el.innerHTML=S(ART[it[0]])+`<div class="nm">${it[1]}</div>`;
+  $('ask').textContent=st.lvl===0?'¿A qué caneca va este residuo?':'¿A dónde va?';$('fb').classList.add('hidden');hud()}
+function goesBox(k){const b=BINS[k];return `<div class="goes"><b>En la caneca ${b.name.toLowerCase()} (${b.what.toLowerCase()}) va:</b><ul class="tags">${b.goes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+function drop(k){if(st.locked)return;const it=st.cur,ok=it[2]===k,bin=document.querySelector(`.bin[data-k="${k}"]`),fb=$('fb');st.tries++;
+  if(st.tries===1){st.first[it[2]][1]++;st.total++}
+  if(ok){st.locked=true;let g=st.tries===1?10:st.tries===2?5:2,extra='';
+    if(st.tries===1){st.first[it[2]][0]++;st.firstOk++;st.streak++;if(st.streak%3===0){g+=5;extra=` +5 por racha de ${st.streak}`}}else st.streak=0;
+    st.pts+=g;bin.classList.add('open');const el=$('item'),r1=el.getBoundingClientRect(),r2=bin.getBoundingClientRect();
+    el.classList.add('gone');el.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height*.3-(r1.top+r1.height/2)}px) scale(.2)`;
+    setTimeout(()=>bin.classList.remove('open'),700);
+    const last=st.i===st.queue.length-1;
+    fb.className='panel fb ok';fb.innerHTML=`<h3>¡Correcto! +${g} pts${extra}</h3><p><b>${it[1]}</b> va en la caneca <b>${BINS[k].name.toLowerCase()}</b>. ${it[4]}</p>${goesBox(k)}<button class="btn" id="nx">${last?'Terminar nivel':'Siguiente residuo'}</button>`;
+  }else{st.streak=0;st.miss[it[1]]=(st.miss[it[1]]||0)+1;bin.classList.remove('shake');void bin.offsetWidth;bin.classList.add('shake');$('item').style.transform='';
+    const hint=st.tries>=2?` Pista: piensa si es ${it[2]==='g'?'algo que se descompone, como la comida':it[2]==='w'?'algo que se puede reciclar si está limpio y seco':'algo sucio, sanitario o que mezcla materiales'}.`:'';
+    fb.className='panel fb bad';fb.innerHTML=`<h3>Ups, ahí no va</h3><p><b>${it[1]}</b> no va en la caneca ${BINS[k].name.toLowerCase()}. Intenta con otra.${hint}</p>${goesBox(k)}`}
+  fb.classList.remove('hidden');hud();const nx=$('nx');if(nx){nx.onclick=()=>{st.i++;if(st.i>=st.queue.length)endLevel();else nextItem()};setTimeout(()=>nx.focus({preventScroll:true}),50)}
+  if(innerWidth<760)fb.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function getRank(){try{return JSON.parse(localStorage.getItem('reciclaRank')||'[]')}catch(e){return[]}}
+function saveRank(){let r=getRank();r.push({n:st.name,p:st.pts});r.sort((a,b)=>b.p-a.p);r=r.slice(0,5);try{localStorage.setItem('reciclaRank',JSON.stringify(r))}catch(e){}return r}
+function endLevel(){const last=st.lvl===LEVELS.length-1;show('sEnd');const pct=st.total?Math.round(st.firstOk/st.total*100):0;
+  const badge=pct>=90?'Súper reciclador UD':pct>=70?'Guardián del punto ecológico':'Aprendiz en camino';
+  const meters=Object.keys(BINS).map(k=>{const [a,t]=st.first[k];const p=t?Math.round(a/t*100):0;return `<div class="meter"><div><span>Caneca ${BINS[k].name.toLowerCase()}</span><span>${a}/${t} · ${p} %</span></div><div class="bar"><span style="width:${p}%;background:${k==='w'?'#8a86a0':BINS[k].fill}"></span></div></div>`}).join('');
+  const misses=Object.entries(st.miss).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  let rank='';if(last){const r=saveRank();rank=`<h3 style="margin-top:18px">Ranking en este dispositivo</h3><table><tbody>${r.map((x,i)=>`<tr><td>${i+1}. ${x.n.replace(/[<>&]/g,'')}</td><td class="n">${x.p} pts</td></tr>`).join('')}</tbody></table>`}
+  $('endBox').innerHTML=`<div class="res"><div><h2>${last?`¡Terminaste el reto, ${st.name.replace(/[<>&]/g,'')}!`:`¡Nivel ${st.lvl+1} superado!`}</h2>
+  <div class="big">${st.pts}</div><p style="margin:0 0 6px">puntos acumulados · <b>${badge}</b></p><p style="margin:0">Aciertos al primer intento: <b>${st.firstOk} de ${st.total} (${pct} %)</b></p>
+  <div class="row">${last?'<button class="btn" id="again">Jugar otra vez</button>':`<button class="btn" id="nextL">Ir al nivel ${st.lvl+2}: ${LEVELS[st.lvl+1].n}</button>`}<a class="btn alt" href="#guia" style="text-decoration:none;display:inline-grid;place-items:center">Repasar la guía</a></div>${rank}</div>
+  <div><h3>Aciertos por caneca</h3>${meters}<h3 style="margin-top:16px">Residuos que más te confundieron</h3>${misses.length?`<ul>${misses.map(m=>`<li>${m[0]} (${m[1]} ${m[1]>1?'errores':'error'})</li>`).join('')}</ul>`:'<p>¡Ninguno! Clasificaste todo bien.</p>'}</div></div>`;
+  const a=$('again');if(a)a.onclick=()=>{show('sStart');$('name').focus()};const n=$('nextL');if(n)n.onclick=()=>startLevel(st.lvl+1)}
+
+$('go').onclick=startGame;$('name').addEventListener('keydown',e=>{if(e.key==='Enter')startGame()});
+$('bins').addEventListener('click',e=>{const b=e.target.closest('.bin');if(b)drop(b.dataset.k)});
+// arrastrar
+const item=$('item');let drag=null;
+const binAt=(x,y)=>{for(const b of document.querySelectorAll('.bin')){const r=b.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top-30&&y<=r.bottom)return b}return null};
+item.addEventListener('pointerdown',e=>{if(st.locked)return;drag={x:e.clientX,y:e.clientY,moved:false};item.setPointerCapture(e.pointerId);item.classList.add('drag')});
+item.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;item.style.transform=`translate(${dx}px,${dy}px) scale(.85)`;
+  document.querySelectorAll('.bin').forEach(b=>b.classList.remove('hot'));const b=binAt(e.clientX,e.clientY);if(b)b.classList.add('hot')});
+const endDrag=e=>{if(!drag)return;item.classList.remove('drag');document.querySelectorAll('.bin').forEach(b=>b.classList.remove('hot'));const b=drag.moved&&binAt(e.clientX,e.clientY);drag=null;
+  if(b)drop(b.dataset.k);else item.style.transform=''};
+item.addEventListener('pointerup',endDrag);item.addEventListener('pointercancel',endDrag);
+}
+</script>
+</body>
+</html>
